@@ -5,6 +5,7 @@ public enum RequestStatus {
     VALIDATED,
     ASSIGNED,
     COMPLETED,
-    CLOSED
+    CLOSED,
+    CANCELLED
 
 }
