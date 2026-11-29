@@ -71,6 +71,7 @@ public class RequestServiceTest {
         when(requestRepository.save(any(Request.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         RequestResponse created = requestService.createRequest(aRequestDto());
+        System.out.println("Référence générée : " + created.reference());
         assertThat(created.reference()).matches("^DS-\\d+-\\d{6}$");
     }
 }
