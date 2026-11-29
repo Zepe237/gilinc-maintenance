@@ -7,3 +7,19 @@ spring:
     password: ${POSTGRES_PASSWORD:password}
 server:
   port: ${SERVER_PORT:8081}
+
+springdoc:
+  # Personnaliser l'URL de la documentation JSON/YAML (par défaut : /v3/api-docs)
+  api-docs:
+    path: /api-docs
+    enabled: true # Mettre à false en production pour désactiver
+
+  # Personnaliser l'URL de l'interface visuelle Swagger UI (par défaut : /swagger-ui.html)
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    # Trier les endpoints et les tags par ordre alphabétique
+    operations-sorter: alpha
+    tags-sorter: alpha
+    # Désactiver le bouton "Try it out" par défaut si souhaité
+    try-it-out-enabled: true

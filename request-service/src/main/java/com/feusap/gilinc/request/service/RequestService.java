@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.Year;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +21,8 @@ public class RequestService {
         Request request = requestMapper.toRequest(requestrequest);
         request.setCreatedAt(Instant.now());
         request.setStatus(RequestStatus.PENDING_VALIDATION);
+        long number = requestRepository.nextReferenceNumber();
+        request.setReference(String.format("DS-%d-%06d", Year.now().getValue(), number));
         Request saved = requestRepository.save(request);
         return requestMapper.toResponse(saved);
     }
