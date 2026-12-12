@@ -1,8 +1,8 @@
 name: gilinc
 services:
-  postgres:
+  postgres-request:
     image: postgres:17
-    container_name: gilinc-postgres
+    container_name: gilinc-postgres-request
     restart: unless-stopped
     ports:
       - "5440:5432"
@@ -12,6 +12,17 @@ services:
       POSTGRES_DB: request_db
     volumes:
       - postgres-data:/var/lib/postgresql/data
-
+  postgres-catalog:
+    image: postgres:17
+    container_name: gilinc-postgres-catalog
+    restart: unless-stopped
+    ports:
+      - "5441:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-root}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: catalog_db
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
 volumes:
   postgres-data:
