@@ -48,7 +48,6 @@ public class RequestService {
             audits.add(RequestAudit.systemClosure(request));
         }
         auditRepository.saveAll(audits);
-        auditRepository.saveAll(audits);
         return requestToClose.stream()
                 .map(RequestMapper::toResponse)
                 .toList();

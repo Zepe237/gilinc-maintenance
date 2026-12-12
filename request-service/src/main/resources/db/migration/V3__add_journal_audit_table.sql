@@ -1,5 +1,7 @@
+CREATE SEQUENCE request_audit_seq INCREMENT BY 50;
+
 CREATE TABLE request_audit (
-                               id           BIGSERIAL    PRIMARY KEY,
+                               id           BIGINT    PRIMARY KEY,
                                request_id   BIGINT       NOT NULL REFERENCES request (id),
                                old_status   VARCHAR(30)  NOT NULL,
                                new_status   VARCHAR(30)  NOT NULL,

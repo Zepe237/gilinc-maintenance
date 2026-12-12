@@ -18,8 +18,7 @@ public class RequestAutoClosedScheduler {
 
     @Value("${app.request.auto-close-delay}")
     private Duration timeToExpire;
-    @Value("${app.request.auto-close-check-interval}")
-    @Scheduled(fixedDelayString = "${app.request.auto-close-delay}")
+    @Scheduled(fixedDelayString = "${app.request.auto-close-check-interval}")
     public void autoClosedCompletedRequest(){
         long count = requestService.autoCloseRequest(Instant.now().minus(timeToExpire)).stream().count();
         if(count>0){
