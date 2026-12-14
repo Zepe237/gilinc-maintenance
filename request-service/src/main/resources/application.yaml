@@ -31,23 +31,6 @@ springdoc:
     # Désactiver le bouton "Try it out" par défaut si souhaité
     try-it-out-enabled: true
 app:
-  clients:
-    catalog-service:
-      url: ${CATALOG_SERVICE_URL:http://127.0.0.1:8082}
   request:
     auto-close-delay: 48h
     auto-close-check-interval: PT1M
-resilience4j:
-  circuitbreaker:
-    configs:
-      default:
-        sliding-window-type: COUNT_BASED
-        sliding-window-size: 10
-        minimum-number-of-calls: 5
-        failure-rate-threshold: 50
-        wait-duration-in-open-state: 10s
-        permitted-number-of-calls-in-half-open-state: 3
-        automatic-transition-from-open-to-half-open-enabled: true
-        register-health-indicator: true
-        ignore-exceptions:
-          - feign.FeignException$FeignClientException
