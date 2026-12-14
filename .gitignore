@@ -18,3 +18,5 @@ buildNumber.properties
 .idea/
 *.iml
 .env
+Stream/
+*.class

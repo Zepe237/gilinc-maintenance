@@ -18,7 +18,7 @@ public class RequestMapper {
         return request;
     }
 
-    public RequestResponse toResponse(Request request) {
+    public static RequestResponse toResponse(Request request) {
         return new RequestResponse(
                 request.getId(), request.getReference(),
                 request.getLocationId(), request.getApplianceId(),

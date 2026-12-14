@@ -5,6 +5,13 @@ spring:
     url: jdbc:postgresql://${DB_HOST:127.0.0.1}:${POSTGRES_PORT:5440}/request_db
     username: ${POSTGRES_USER:root}
     password: ${POSTGRES_PASSWORD:password}
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
 server:
   port: ${SERVER_PORT:8081}
 
@@ -23,3 +30,7 @@ springdoc:
     tags-sorter: alpha
     # Désactiver le bouton "Try it out" par défaut si souhaité
     try-it-out-enabled: true
+app:
+  request:
+    auto-close-delay: 48h
+    auto-close-check-interval: PT1M

@@ -44,4 +44,14 @@ public class Request {
 
         @Column(nullable = false)
         private Instant createdAt;
+        @Column
+        private Instant notifyAt;
+        @Version
+        private Long version;
+
+        public void close(){
+                if(this.status .equals(RequestStatus.COMPLETED)){
+                        this.status = RequestStatus.CLOSED ;
+                }
+        }
 }
