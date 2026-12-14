@@ -1,20 +1,26 @@
 package com.feusap.gilinc.request.service;
 
 import com.feusap.gilinc.request.domain.Request;
+import com.feusap.gilinc.request.domain.RequestAudit;
 import com.feusap.gilinc.request.domain.RequestStatus;
 import com.feusap.gilinc.request.dto.RequestRequest;
 import com.feusap.gilinc.request.dto.RequestResponse;
 import com.feusap.gilinc.request.exception.MethodArgumentNotValidException;
 import com.feusap.gilinc.request.mapper.RequestMapper;
+import com.feusap.gilinc.request.repository.AuditRepository;
 import com.feusap.gilinc.request.repository.RequestRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,6 +32,8 @@ import static org.mockito.Mockito.*;
 public class RequestServiceTest {
     @Mock
     private RequestRepository requestRepository;
+    @Mock
+    private  AuditRepository auditRepository;
     @Spy
     private RequestMapper requestMapper = new RequestMapper();
     private RequestRequest aRequestDto() {
@@ -73,5 +81,49 @@ public class RequestServiceTest {
         RequestResponse created = requestService.createRequest(aRequestDto());
         System.out.println("Référence générée : " + created.reference());
         assertThat(created.reference()).matches("^DS-\\d+-\\d{6}$");
+    }
+
+    @Test
+    public void shouldCloseCompletedRequestsAndWriteOneAuditPerRequest() {
+        // Given : deux demandes terminées depuis plus de 48 h
+        Instant limit = Instant.parse("2026-12-10T08:00:00Z");
+
+        Request r1 = new Request();
+        r1.setId(1L);
+        r1.setStatus(RequestStatus.COMPLETED);
+        r1.setNotifyAt(limit.minus(Duration.ofHours(50)));
+
+        Request r2 = new Request();
+        r2.setId(2L);
+        r2.setStatus(RequestStatus.COMPLETED);
+        r2.setNotifyAt(limit.minus(Duration.ofHours(60)));
+
+        when(requestRepository.findByStatusAndNotifyAtBefore(RequestStatus.COMPLETED, limit))
+                .thenReturn(List.of(r1, r2));
+
+        // When : le service ferme les demandes expirées
+        List<RequestResponse> closedRequests = requestService.autoCloseRequest(limit);
+
+        // Then 1 : les deux demandes sont fermées
+        assertThat(closedRequests).hasSize(2);
+        assertThat(r1.getStatus()).isEqualTo(RequestStatus.CLOSED);
+        assertThat(r2.getStatus()).isEqualTo(RequestStatus.CLOSED);
+
+        // Then 2 : un seul appel à saveAll, avec une ligne d'audit par demande
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<RequestAudit>> captor = ArgumentCaptor.forClass(List.class);
+        verify(auditRepository, times(1)).saveAll(captor.capture());
+
+        List<RequestAudit> audits = captor.getValue();
+        assertThat(audits).hasSize(2);
+        assertThat(audits)
+                .extracting(RequestAudit::getRequestId)
+                .containsExactlyInAnyOrder(1L, 2L);
+        assertThat(audits)
+                .allSatisfy(audit -> {
+                    assertThat(audit.getOldStatus()).isEqualTo(RequestStatus.COMPLETED);
+                    assertThat(audit.getNewStatus()).isEqualTo(RequestStatus.CLOSED);
+                    assertThat(audit.getActor()).isEqualTo("SYSTEM");
+                });
     }
 }
