@@ -13,4 +13,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleEmptyDescription(MethodArgumentNotValidException ex){
         return ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(400),"The request must contain a description");
     }
+    @ExceptionHandler(NotFoundRequestException.class)
+    public ProblemDetail handleBadRequestStatus(NotFoundRequestException ex){
+        return ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(404),"The request must is not found");
+    }
 }

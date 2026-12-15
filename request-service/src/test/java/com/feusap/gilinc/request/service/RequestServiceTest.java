@@ -21,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -125,5 +126,45 @@ public class RequestServiceTest {
                     assertThat(audit.getNewStatus()).isEqualTo(RequestStatus.CLOSED);
                     assertThat(audit.getActor()).isEqualTo("SYSTEM");
                 });
+    }
+    @Test
+    public void shouldReOpenrequest() {
+        // Given
+        Request request = new Request();
+        request.setReference("DS-2026-000001");
+        request.setStatus(RequestStatus.COMPLETED);
+        request.setNotifyAt(Instant.now().minus(Duration.ofHours(24)));
+
+        // 1. Simuler la récupération de la demande existante en base
+        when(requestRepository.findByReference("DS-2026-000001"))
+                .thenReturn(Optional.of(request));
+        when(requestRepository.save(request)).thenReturn(request);
+
+        // When
+        RequestResponse response = requestService.reOpenRequest(request.getReference());
+
+        // Then
+        // 2. Utiliser .isEqualTo() pour que AssertJ exécute vraiment la vérification
+        assertThat(response.status()).isEqualTo(RequestStatus.PENDING_VALIDATION);
+        assertThat(response.reference()).isEqualTo("DS-2026-000001");
+    }
+
+    @Test
+    public void shouldCreateNewRequest() {
+        // Given
+        Request request = new Request();
+        request.setReference("DS-2026-000002");
+        request.setStatus(RequestStatus.CLOSED);
+        request.setNotifyAt(Instant.now().minus(Duration.ofHours(50)));
+        request.setDescription("la description d'une demande réouverte");
+
+        when(requestRepository.findByReference("DS-2026-000002")).thenReturn(Optional.of(request));
+        when(requestRepository.save(any(Request.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // When
+        RequestResponse response = requestService.reOpenRequest("DS-2026-000002");
+
+        // Then
+        assertThat(response.reference()).isNotEqualTo("DS-2026-000002");
     }
 }

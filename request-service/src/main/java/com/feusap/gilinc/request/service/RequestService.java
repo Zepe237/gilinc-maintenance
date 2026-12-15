@@ -6,10 +6,12 @@ import com.feusap.gilinc.request.domain.RequestStatus;
 import com.feusap.gilinc.request.dto.RequestRequest;
 import com.feusap.gilinc.request.dto.RequestResponse;
 import com.feusap.gilinc.request.exception.MethodArgumentNotValidException;
+import com.feusap.gilinc.request.exception.NotFoundRequestException;
 import com.feusap.gilinc.request.mapper.RequestMapper;
 import com.feusap.gilinc.request.repository.AuditRepository;
 import com.feusap.gilinc.request.repository.RequestRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,18 +20,20 @@ import java.time.Instant;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RequestService {
     private final RequestRepository requestRepository;
     private final AuditRepository auditRepository;
     private final RequestMapper requestMapper;
-    public RequestResponse createRequest(RequestRequest requestrequest){
-        if(requestrequest.description().isEmpty()){
-            throw new MethodArgumentNotValidException(requestrequest.applianceId());
+    public RequestResponse createRequest(RequestRequest requestRequest){
+        if(requestRequest.description().isEmpty()){
+            throw new MethodArgumentNotValidException(requestRequest.applianceId());
         }
-        Request request = requestMapper.toRequest(requestrequest);
+        Request request = requestMapper.toRequest(requestRequest);
         request.setCreatedAt(Instant.now());
         request.setStatus(RequestStatus.PENDING_VALIDATION);
         long number = requestRepository.nextReferenceNumber();
@@ -53,5 +57,32 @@ public class RequestService {
                 .toList();
 
 
+    }
+    public RequestResponse reOpenRequest(String reference){
+        Optional<Request> existingRequest = requestRepository.findByReference(reference);
+        if (existingRequest.isEmpty()){
+            log.info("la demande {} n'a pas été trouvée" ,reference);
+            throw new NotFoundRequestException(reference);
+        }
+        Request request = existingRequest.get();
+        // Avant (donne -50h) :
+// if (Duration.between(Instant.now(), request.getNotifyAt()).compareTo(Duration.ofHours(48)) >= 0)
+
+// Après (donne +50h) :
+        if (Duration.between(request.getNotifyAt(), Instant.now()).compareTo(Duration.ofHours(48)) >= 0){
+            RequestRequest requestToCreate = new RequestRequest(
+                    request.getLocationId(),
+                    request.getApplianceId(),
+                    request.getTenantId(),
+                    request.getDescription(),
+                    request.getPhotoUrl()
+            );
+            return this.createRequest(requestToCreate);
+        }
+        log.info("la demande existe et est terminée");
+        request.setNotifyAt(null);
+        request.setStatus(RequestStatus.PENDING_VALIDATION);
+        Request updated = requestRepository.save(request);
+        return requestMapper.toResponse(updated);
     }
 }

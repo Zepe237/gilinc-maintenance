@@ -30,4 +30,17 @@ public class RequestController {
         return requestService.createRequest(requestRequest);
 
     }
+    @Operation(summary = "reopen request")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Request reopened"
+            )
+    })
+    @ResponseStatus(HttpStatus.CREATED)
+    @PatchMapping("/{id}")
+    RequestResponse reopenRequest(@Valid @RequestBody String reference){
+        return requestService.reOpenRequest(reference);
+
+    }
 }
