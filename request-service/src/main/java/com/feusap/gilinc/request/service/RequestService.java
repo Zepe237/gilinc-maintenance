@@ -5,6 +5,7 @@ import com.feusap.gilinc.request.domain.RequestAudit;
 import com.feusap.gilinc.request.domain.RequestStatus;
 import com.feusap.gilinc.request.dto.RequestRequest;
 import com.feusap.gilinc.request.dto.RequestResponse;
+import com.feusap.gilinc.request.exception.BadStatustRequestException;
 import com.feusap.gilinc.request.exception.MethodArgumentNotValidException;
 import com.feusap.gilinc.request.exception.NotFoundRequestException;
 import com.feusap.gilinc.request.mapper.RequestMapper;
@@ -77,12 +78,19 @@ public class RequestService {
                     request.getDescription(),
                     request.getPhotoUrl()
             );
+            log.info("la demande est maintenant cloturé et une nouvelle à été crée");
             return this.createRequest(requestToCreate);
         }
-        log.info("la demande existe et est terminée");
-        request.setNotifyAt(null);
-        request.setStatus(RequestStatus.PENDING_VALIDATION);
-        Request updated = requestRepository.save(request);
-        return requestMapper.toResponse(updated);
+        if(RequestStatus.COMPLETED.equals(request.getStatus()) || RequestStatus.CLOSED.equals(request.getStatus())){
+            log.info("la demande repasse au statut " + RequestStatus.PENDING_VALIDATION );
+            request.setNotifyAt(null);
+            request.setStatus(RequestStatus.PENDING_VALIDATION);
+            Request updated = requestRepository.save(request);
+            return requestMapper.toResponse(updated);
+        }
+        else {
+            throw new BadStatustRequestException(request.getReference(), request.getStatus());
+        }
+
     }
 }

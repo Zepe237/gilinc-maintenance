@@ -166,5 +166,6 @@ public class RequestServiceTest {
 
         // Then
         assertThat(response.reference()).isNotEqualTo("DS-2026-000002");
+        assertThat(response.status().equals(RequestStatus.PENDING_VALIDATION)).isTrue();
     }
 }
