@@ -5,7 +5,7 @@ import com.feusap.gilinc.request.domain.RequestAudit;
 import com.feusap.gilinc.request.domain.RequestStatus;
 import com.feusap.gilinc.request.dto.RequestRequest;
 import com.feusap.gilinc.request.dto.RequestResponse;
-import com.feusap.gilinc.request.exception.BadStatustRequestException;
+import com.feusap.gilinc.request.exception.BadStatusRequestException;
 import com.feusap.gilinc.request.exception.MethodArgumentNotValidException;
 import com.feusap.gilinc.request.exception.NotFoundRequestException;
 import com.feusap.gilinc.request.mapper.RequestMapper;
@@ -202,7 +202,7 @@ public class RequestServiceTest {
 
         when(requestRepository.findByReference("DS-2026-000003")).thenReturn(Optional.of(request));
 
-        assertThrows(BadStatustRequestException.class, () -> requestService.reopenRequest("DS-2026-000003"));
+        assertThrows(BadStatusRequestException.class, () -> requestService.reopenRequest("DS-2026-000003"));
         verify(requestRepository, never()).save(any(Request.class));
         verifyNoInteractions(auditRepository);
     }

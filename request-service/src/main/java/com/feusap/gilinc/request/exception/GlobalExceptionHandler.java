@@ -16,8 +16,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleNotFoundRequest(NotFoundRequestException ex){
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
     }
-    @ExceptionHandler(BadStatustRequestException.class)
-    public ProblemDetail handleBadRequestStatus(BadStatustRequestException ex){
+    @ExceptionHandler(BadStatusRequestException.class)
+    public ProblemDetail handleBadRequestStatus(BadStatusRequestException ex){
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
 }

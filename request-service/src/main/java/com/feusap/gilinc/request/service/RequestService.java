@@ -5,7 +5,7 @@ import com.feusap.gilinc.request.domain.RequestAudit;
 import com.feusap.gilinc.request.domain.RequestStatus;
 import com.feusap.gilinc.request.dto.RequestRequest;
 import com.feusap.gilinc.request.dto.RequestResponse;
-import com.feusap.gilinc.request.exception.BadStatustRequestException;
+import com.feusap.gilinc.request.exception.BadStatusRequestException;
 import com.feusap.gilinc.request.exception.MethodArgumentNotValidException;
 import com.feusap.gilinc.request.exception.NotFoundRequestException;
 import com.feusap.gilinc.request.mapper.RequestMapper;
@@ -79,7 +79,7 @@ public class RequestService {
         if (!request.isReopenable()){
             log.warn("Reopen rejected: request {} has status {}, expected COMPLETED or CLOSED",
                     reference, request.getStatus());
-            throw new BadStatustRequestException(reference, request.getStatus());
+            throw new BadStatusRequestException(reference, request.getStatus());
         }
 
         if (request.isReopenWindowExpired(Instant.now(), REOPEN_WINDOW)){
