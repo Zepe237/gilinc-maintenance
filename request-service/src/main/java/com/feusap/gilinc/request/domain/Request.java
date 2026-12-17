@@ -1,13 +1,11 @@
 package com.feusap.gilinc.request.domain;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import org.hibernate.validator.constraints.URL;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -31,7 +29,7 @@ public class Request {
         @Column(nullable = false)
         private UUID locationId;
 
-        private UUID applianceId;          // facultatif : pas de nullable = false
+        private UUID applianceId;          // optional: no nullable = false
 
         @Column(nullable = false)
         private String description;
@@ -50,8 +48,24 @@ public class Request {
         private Long version;
 
         public void close(){
-                if(this.status .equals(RequestStatus.COMPLETED)){
-                        this.status = RequestStatus.CLOSED ;
+                if(RequestStatus.COMPLETED.equals(this.status)){
+                        this.status = RequestStatus.CLOSED;
                 }
+        }
+
+        /** Only a completed or closed request can be reopened by the tenant. */
+        public boolean isReopenable(){
+                return RequestStatus.COMPLETED.equals(this.status) || RequestStatus.CLOSED.equals(this.status);
+        }
+
+        /** True when the tenant was notified more than {@code window} ago. */
+        public boolean isReopenWindowExpired(Instant now, Duration window){
+                return this.notifyAt != null && !now.isBefore(this.notifyAt.plus(window));
+        }
+
+        /** Sends the request back to validation. */
+        public void reopen(){
+                this.status = RequestStatus.PENDING_VALIDATION;
+                this.notifyAt = null;
         }
 }

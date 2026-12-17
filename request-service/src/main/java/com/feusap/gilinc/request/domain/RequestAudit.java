@@ -13,6 +13,9 @@ import java.time.Instant;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class RequestAudit {
 
+    private static final String SYSTEM_ACTOR = "SYSTEM";
+    private static final String TENANT_ACTOR = "TENANT";
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "request_audit_seq")
     @SequenceGenerator(name = "request_audit_seq", sequenceName = "request_audit_seq", allocationSize = 50)
@@ -49,6 +52,18 @@ public class RequestAudit {
 
     public static RequestAudit systemClosure(Request request) {
         return new RequestAudit(request.getId(), RequestStatus.COMPLETED, RequestStatus.CLOSED,
-                "SYSTEM", "Fermeture automatique après 48 h");
+                SYSTEM_ACTOR, "Closed automatically 48 hours after the tenant was notified");
+    }
+
+    /** The tenant reopened the request within the 48-hour window. */
+    public static RequestAudit tenantReopening(Request request, RequestStatus oldStatus) {
+        return new RequestAudit(request.getId(), oldStatus, request.getStatus(),
+                TENANT_ACTOR, "Reopened by the tenant within 48 hours of notification");
+    }
+
+    /** The tenant asked to reopen after the 48-hour window: the request is closed and replaced. */
+    public static RequestAudit replacementClosure(Request request, RequestStatus oldStatus, String newReference) {
+        return new RequestAudit(request.getId(), oldStatus, request.getStatus(),
+                TENANT_ACTOR, "Reopen requested after the 48-hour window; replaced by request " + newReference);
     }
 }

@@ -11,10 +11,12 @@ import java.sql.Time;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface RequestRepository extends JpaRepository<Request,Long > {
     @Query(value = "SELECT nextval('request_reference_seq')", nativeQuery = true)
     long nextReferenceNumber();
     List<Request> findByStatusAndNotifyAtBefore(RequestStatus status, Instant timeToclose);
+    Optional<Request> findByReference(String reference);
 }

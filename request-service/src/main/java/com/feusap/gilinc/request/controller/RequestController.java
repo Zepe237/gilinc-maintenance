@@ -30,4 +30,15 @@ public class RequestController {
         return requestService.createRequest(requestRequest);
 
     }
+    @Operation(summary = "Reopen a completed or closed request")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Request reopened, or closed and replaced by a new one after 48 hours"),
+            @ApiResponse(responseCode = "404", description = "Request not found"),
+            @ApiResponse(responseCode = "409", description = "Request status does not allow reopening")
+    })
+    @ResponseStatus(HttpStatus.OK)
+    @PatchMapping("/{reference}/reopen")
+    RequestResponse reopenRequest(@PathVariable String reference){
+        return requestService.reopenRequest(reference);
+    }
 }
