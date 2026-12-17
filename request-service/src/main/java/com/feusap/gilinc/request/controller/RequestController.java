@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 @RestController
@@ -37,9 +38,9 @@ public class RequestController {
                     description = "Request reopened"
             )
     })
-    @ResponseStatus(HttpStatus.CREATED)
-    @PatchMapping("/{id}")
-    RequestResponse reopenRequest(@Valid @RequestBody String reference){
+    @ResponseStatus(HttpStatus.OK)
+    @PatchMapping("/{reference}/reopen")
+    RequestResponse reopenRequest(@PathVariable String reference){
         return requestService.reOpenRequest(reference);
 
     }

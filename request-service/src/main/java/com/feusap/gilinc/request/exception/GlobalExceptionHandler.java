@@ -16,10 +16,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
     @ExceptionHandler(NotFoundRequestException.class)
     public ProblemDetail handleNotFoundRequest(NotFoundRequestException ex){
-        return ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(404),"The request must is not found");
+        return ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(404),ex.getMessage());
     }
     @ExceptionHandler(BadStatustRequestException.class)
     public ProblemDetail handleBadRequestStatus(BadStatustRequestException ex){
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,"The must be in good status");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,ex.getMessage());
     }
 }

@@ -37,7 +37,7 @@ public class RequestAudit {
     @Column(name = "occurred_at", nullable = false)
     private Instant occurredAt;
 
-    private RequestAudit(Long requestId, RequestStatus oldStatus, RequestStatus newStatus,
+    public RequestAudit(Long requestId, RequestStatus oldStatus, RequestStatus newStatus,
                          String actor, String reason) {
         this.requestId = requestId;
         this.oldStatus = oldStatus;

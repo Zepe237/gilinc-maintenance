@@ -59,6 +59,7 @@ public class RequestService {
 
 
     }
+    @Transactional
     public RequestResponse reOpenRequest(String reference){
         Optional<Request> existingRequest = requestRepository.findByReference(reference);
         if (existingRequest.isEmpty()){
@@ -70,7 +71,7 @@ public class RequestService {
 // if (Duration.between(Instant.now(), request.getNotifyAt()).compareTo(Duration.ofHours(48)) >= 0)
 
 // Après (donne +50h) :
-        if (Duration.between(request.getNotifyAt(), Instant.now()).compareTo(Duration.ofHours(48)) >= 0){
+        if (request.getNotifyAt()!=null && Duration.between(request.getNotifyAt(), Instant.now()).compareTo(Duration.ofHours(48)) >= 0){
             RequestRequest requestToCreate = new RequestRequest(
                     request.getLocationId(),
                     request.getApplianceId(),
@@ -79,12 +80,22 @@ public class RequestService {
                     request.getPhotoUrl()
             );
             log.info("la demande est maintenant cloturé et une nouvelle à été crée");
+            request.setStatus(RequestStatus.CLOSED);
+            RequestAudit audit = new RequestAudit(
+                    request.getId(),
+                    request.getStatus(),
+                    RequestStatus.PENDING_VALIDATION,
+                    "Locataire",
+                    "Create a new request because of to late request comment by Locataire"
+                    );
+            auditRepository.save(audit);
             return this.createRequest(requestToCreate);
         }
         if(RequestStatus.COMPLETED.equals(request.getStatus()) || RequestStatus.CLOSED.equals(request.getStatus())){
             log.info("la demande repasse au statut " + RequestStatus.PENDING_VALIDATION );
             request.setNotifyAt(null);
             request.setStatus(RequestStatus.PENDING_VALIDATION);
+
             Request updated = requestRepository.save(request);
             return requestMapper.toResponse(updated);
         }
