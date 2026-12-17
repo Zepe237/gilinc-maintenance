@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 @RestController
@@ -31,17 +30,15 @@ public class RequestController {
         return requestService.createRequest(requestRequest);
 
     }
-    @Operation(summary = "reopen request")
+    @Operation(summary = "Reopen a completed or closed request")
     @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Request reopened"
-            )
+            @ApiResponse(responseCode = "200", description = "Request reopened, or closed and replaced by a new one after 48 hours"),
+            @ApiResponse(responseCode = "404", description = "Request not found"),
+            @ApiResponse(responseCode = "409", description = "Request status does not allow reopening")
     })
     @ResponseStatus(HttpStatus.OK)
     @PatchMapping("/{reference}/reopen")
     RequestResponse reopenRequest(@PathVariable String reference){
-        return requestService.reOpenRequest(reference);
-
+        return requestService.reopenRequest(reference);
     }
 }
