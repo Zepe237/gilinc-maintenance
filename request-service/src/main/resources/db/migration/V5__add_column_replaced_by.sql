@@ -1,0 +1,1 @@
+ALTER TABLE request ADD COLUMN replaced_by VARCHAR(30);

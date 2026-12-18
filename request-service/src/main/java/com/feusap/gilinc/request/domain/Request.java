@@ -46,6 +46,8 @@ public class Request {
         private Instant notifyAt;
         @Version
         private Long version;
+        @Column
+        private String replacedBy;
 
         public void close(){
                 if(RequestStatus.COMPLETED.equals(this.status)){
@@ -67,5 +69,8 @@ public class Request {
         public void reopen(){
                 this.status = RequestStatus.PENDING_VALIDATION;
                 this.notifyAt = null;
+        }
+        public void replace(String oldreference){
+                this.replacedBy= oldreference;
         }
 }
