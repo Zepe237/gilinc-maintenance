@@ -8,6 +8,7 @@ import com.feusap.gilinc.request.dto.RequestResponse;
 import com.feusap.gilinc.request.exception.BadStatusRequestException;
 import com.feusap.gilinc.request.exception.MethodArgumentNotValidException;
 import com.feusap.gilinc.request.exception.NotFoundRequestException;
+import com.feusap.gilinc.request.exception.RequestAlreadyReplacedException;
 import com.feusap.gilinc.request.mapper.RequestMapper;
 import com.feusap.gilinc.request.repository.AuditRepository;
 import com.feusap.gilinc.request.repository.RequestRepository;
@@ -75,6 +76,10 @@ public class RequestService {
                     log.warn("Reopen rejected: request {} not found", reference);
                     return new NotFoundRequestException(reference);
                 });
+        if(request.getReplacedBy()!=null){
+            log.info("The request {} is replaced by {}", request.getReference(), request.getReplacedBy());
+            throw new RequestAlreadyReplacedException(request.getReference(), request.getStatus());
+        }
 
         if (!request.isReopenable()){
             log.warn("Reopen rejected: request {} has status {}, expected COMPLETED or CLOSED",
@@ -83,7 +88,7 @@ public class RequestService {
         }
 
         if (request.isReopenWindowExpired(Instant.now(), REOPEN_WINDOW)){
-            return replaceWithNewRequest(request);
+            return replaceWithNewRequest(request, request.getReference());
         }
 
         RequestStatus oldStatus = request.getStatus();
@@ -94,8 +99,9 @@ public class RequestService {
         return requestMapper.toResponse(saved);
     }
 
-    private RequestResponse replaceWithNewRequest(Request expired){
+    private RequestResponse replaceWithNewRequest(Request expired, String newReference){
         RequestStatus oldStatus = expired.getStatus();
+        expired.replace(newReference);
         expired.close();
 
         RequestResponse replacement = createRequest(new RequestRequest(
