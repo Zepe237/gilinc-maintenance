@@ -1,7 +1,7 @@
 name: gilinc
 services:
   postgres:
-    image: postgres:17
+    image: postgres:17-alpine
     container_name: gilinc-postgres
     restart: unless-stopped
     ports:
@@ -9,9 +9,10 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-root}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      POSTGRES_DB: request_db
+      POSTGRES_DB: gilinc_admin
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
 
 volumes:
-  postgres-data:
+  postgres_data:
