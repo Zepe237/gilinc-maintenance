@@ -3,8 +3,8 @@ spring:
     name: request-service
   datasource:
     url: jdbc:postgresql://${DB_HOST:127.0.0.1}:${POSTGRES_PORT:5440}/request_db
-    username: ${POSTGRES_USER:root}
-    password: ${POSTGRES_PASSWORD:password}
+    username: ${REQUEST_DB_USER:request_db_user}
+    password: ${REQUEST_DB_PASSWORD:request_secret_pwd}
   jpa:
     properties:
       hibernate:
